@@ -1,2 +1,29 @@
 /* You can add global styles to this file, and also import other style files */
 @import "tailwindcss";
+
+/* 1. Importa tus fuentes personalizadas: Plus Jakarta Sans (titulares) y Work Sans (cuerpo) */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Work+Sans:wght@300;400;500;600&display=swap');
+
+/* 2. Personaliza Tailwind usando la directiva @theme (Exclusivo de Tailwind v4) */
+@theme{
+  /* Declaración de familias tipográficas */
+  --font-jakarta: "Plus Jakarta Sans", sans-serif;
+  --font-work: "Work Sans", sans-serif;
+
+  /* Establecer Work Sans como fuente principal para el cuerpo y Plus Jakarta para headings si deseas */
+  --font-sans: "Work Sans", sans-serif;
+  --font-heading: "Plus Jakarta Sans", sans-serif;
+
+  /* Paleta de colores extraída del diseño */
+  --color-primary: #386641;
+  --color-secondary: #F48C06;
+  --color-tertiary: #A7C957;
+
+  /* Nota: Hemos renombrado "neutral" a "surface" para evitar conflicto
+     con la paleta de grises por defecto llamada "neutral" en Tailwind. */
+  --color-surface: #F2E8CF;
+
+  /* Añadir otros valores como espaciados o bordes personalizados */
+  --spacing-100: 25rem;
+  --radius-xl: 1.5rem;
+}

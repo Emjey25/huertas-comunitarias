@@ -1,0 +1,89 @@
+<div class="flex min-h-screen bg-surface">
+  <!-- Sidebar -->
+  <aside
+    class="fixed left-0 top-0 h-full w-64 bg-primary text-white flex flex-col shadow-lg transform transition-transform duration-300 z-40 md:relative md:translate-x-0"
+    [class.translate-x-0]="sidebarOpen()"
+    [class.-translate-x-full]="!sidebarOpen()"
+  >
+
+    <!-- Logo -->
+    <div class="p-6 border-b border-primary/30 flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <div class="w-10 h-10 bg-secondary rounded-lg flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m0 0h6"></path>
+          </svg>
+        </div>
+        <h1 class="text-xl font-bold font-jakarta text-white">Huertas</h1>
+      </div>
+      <!-- Close btn mobile -->
+      <button (click)="toggleSidebar()" class="md:hidden p-2 hover:bg-primary/20 rounded">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 px-4 py-6 space-y-2">
+      <a routerLink="/dashboard" class="flex items-center px-4 py-3 rounded-lg bg-primary/20 font-jakarta font-semibold text-white">
+        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2.149-2.149a4 4 0 015.658 0L12 12m0 0l2.193-2.193a4 4 0 015.657 0L21 12M9 6.75V3m6 0v3.75"></path></svg>
+        Dashboard
+      </a>
+      <a href="#" class="flex items-center px-4 py-3 rounded-lg hover:bg-primary/20 transition-colors text-white/80 hover:text-white font-work">
+        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12a3 3 0 013-3h1m0 0a3 3 0 013 3m0 0a3 3 0 01-3 3m-3-3a3 3 0 00-3-3h-1m0 0a3 3 0 00-3 3m3-3a3 3 0 003-3"></path></svg>
+        Huertas
+      </a>
+    </nav>
+
+    <!-- Footer Sidebar -->
+    <div class="p-4 border-t border-primary/30 space-y-2 mt-auto">
+      @if (currentUser(); as user) {
+        <div class="px-4 py-2 text-sm">
+          <p class="text-white/60 text-xs uppercase tracking-wider">Usuario</p>
+          <p class="font-semibold text-white truncate font-jakarta">{{ user.nombre }}</p>
+          <p class="text-white/60 text-xs truncate">{{ user.email }}</p>
+        </div>
+      }
+      <button (click)="logout()" class="w-full px-4 py-2 bg-secondary text-white rounded-lg hover:bg-orange-600 transition-colors text-sm font-work font-semibold">
+        Cerrar sesión
+      </button>
+    </div>
+  </aside>
+
+  <!-- Overlay móvil -->
+  @if (sidebarOpen()) {
+    <div
+      (click)="toggleSidebar()"
+      class="fixed inset-0 bg-black/50 md:hidden z-30">
+    </div>
+  }
+
+  <!-- Main Content -->
+  <main class="flex-1 flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-20">
+      <div class="flex items-center justify-between px-6 py-4">
+        <div class="flex items-center space-x-4">
+          <button (click)="toggleSidebar()" class="md:hidden p-2 hover:bg-gray-100 rounded text-gray-800">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+          </button>
+          @if (currentUser(); as user) {
+            <h2 class="text-2xl font-bold text-primary font-jakarta">
+              Bienvenido, {{ user.nombre }}
+            </h2>
+          }
+        </div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <div class="flex-1 p-6 overflow-auto">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-primary">
+          <p class="text-gray-500 text-sm font-work">Total Huertas</p>
+          <p class="text-3xl font-bold text-primary font-jakarta mt-2">12</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

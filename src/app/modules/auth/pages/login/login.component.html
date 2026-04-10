@@ -1,0 +1,116 @@
+<div class="min-h-screen bg-surface flex items-center justify-center p-4">
+  <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.05)] overflow-hidden bg-surface">
+
+    <!-- Panel izquierdo -->
+    <div class="relative flex items-end justify-center md:justify-start p-8 w-full h-[500px] md:h-full bg-primary/10">
+      <!-- Imagen de fondo -->
+      <img src="assets/community-garden.png" alt="Community Garden" class="absolute inset-0 h-full w-full object-cover rounded-l-2xl" />
+
+      <!-- Overlay degradado oscuro -->
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent z-0"></div>
+
+      <!-- Tarjeta con cita -->
+      <div class="relative backdrop-blur-xl z-10 w-full text-white mb-2 md:mb-10 px-2 lg:px-6">
+        <svg class="w-8 h-8 text-secondary mb-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21.004c-4.97 0-9-4.03-9-9 0-4.97 4.03-4.582 4.03-4.582 4.418 0 8.016 3.125 8.716 7.247A9.004 9.004 0 0112 21.004zm0 0c4.97 0 9-4.03 9-9A8.997 8.997 0 0013.157 7.582C12.42 8.887 12 10.395 12 12a9.015 9.015 0 003.284 6.753"></path></svg>
+
+        <h2 class="text-2xl lg:text-3xl font-bold font-jakarta leading-tight mb-8">
+          "The garden is a metaphor for life, and the harvest is the tangible proof that when a community unites, hunger becomes history."
+        </h2>
+
+        <div class="flex items-center text-xs font-bold tracking-widest text-[#cfcfcf]">
+          <span class="w-10 h-[2px] bg-secondary mr-4"></span>
+          SDG 2: ZERO HUNGER INITIATIVE
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel derecho -->
+    <div class="flex flex-col justify-center px-10 py-12 md:py-16 md:px-14 bg-surface rounded-r-2xl">
+      <h2 class="text-[28px] font-bold text-primary font-jakarta mb-1">Huertas Comunitarias</h2>
+      <p class="text-gray-500 text-sm font-work mb-10 leading-relaxed max-w-[250px]">
+        Welcome back to The Living Ledger. Please enter your details.
+      </p>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="flex flex-col space-y-5 w-full max-w-sm">
+
+        <!-- Error message -->
+        @if (errorMensagge()) {
+          <div class="px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm font-work">
+            {{ errorMensagge() }}
+          </div>
+        }
+
+        <!-- Email -->
+        <div>
+          <label class="block text-[11px] font-bold text-gray-700 tracking-wider mb-2 uppercase font-work">Email Address</label>
+          <div class="relative">
+            <input
+              type="email"
+              placeholder="name@garden.com"
+              formControlName="email"
+              class="w-full pl-4 pr-10 py-3 rounded border border-gray-200 bg-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors text-sm font-work"
+              [class.border-red-500]="f['email'].invalid && f['email'].touched"
+            />
+            <div class="absolute inset-y-0 right-3 flex items-center pointer-events-none">
+              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+            </div>
+          </div>
+          @if (f['email'].invalid && f['email'].touched) {
+            <p class="text-red-500 text-xs mt-1">Por favor ingresa un correo válido</p>
+          }
+        </div>
+
+        <!-- Password -->
+        <div>
+          <label class="block text-[11px] font-bold text-gray-700 tracking-wider mb-2 uppercase font-work">Password</label>
+          <div class="relative">
+            <input
+              type="password"
+              placeholder="••••••••"
+              formControlName="password"
+              class="w-full pl-4 pr-10 py-3 rounded border border-gray-200 bg-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors text-sm tracking-widest"
+              [class.border-red-500]="f['password'].invalid && f['password'].touched"
+            />
+            <div class="absolute inset-y-0 right-3 flex items-center pointer-events-none">
+              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+            </div>
+          </div>
+          @if (f['password'].invalid && f['password'].touched) {
+            <p class="text-red-500 text-xs mt-1">La contraseña debe tener al menos 6 caracteres</p>
+          }
+        </div>
+
+        <!-- Remember & Forgot -->
+        <div class="flex items-center justify-between pt-1 font-work text-[12px]">
+          <label class="flex items-center text-gray-600 cursor-pointer">
+            <input type="checkbox" class="w-3.5 h-3.5 rounded border-gray-300 text-primary focus:ring-primary mr-2" />
+            Remember me
+          </label>
+          <a href="#" class="font-bold text-secondary hover:text-orange-700 transition-colors">Forgot password?</a>
+        </div>
+
+        <!-- Submit Button -->
+        <button
+          type="submit"
+          [disabled]="loginForm.invalid || isLoading()"
+          class="w-full py-3.5 px-4 bg-[#14311c] text-white font-medium rounded-lg hover:bg-primary transition-colors flex justify-center items-center text-sm font-jakarta shadow-md mt-6 disabled:opacity-50 disabled:cursor-not-allowed">
+          @if (isLoading()) {
+            <span class="inline-block animate-spin mr-2">⟳</span> Iniciando...
+          } @else {
+            Sign In
+            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+          }
+        </button>
+
+      </form>
+
+      <!-- Divisor -->
+      <div class="relative flex items-center w-full max-w-sm mt-8 mb-[2.2rem]">
+        <div class="flex-grow border-t border-gray-200"></div>
+        <span class="flex-shrink-0 mx-4 text-[10px] text-gray-400 tracking-widest font-bold uppercase font-work">Or access via</span>
+        <div class="flex-grow border-t border-gray-200"></div>
+      </div>
+
+    </div>
+  </div>
+</div>

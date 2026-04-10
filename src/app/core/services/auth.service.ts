@@ -1,99 +1,99 @@
-import { Injectable, signal, computed, PLATFORM_ID, inject } from "@angular/core";
-import { isPlatformBrowser } from "@angular/common";
-import { Router } from "@angular/router";
-import { User, LoginRequest, LoginResponse } from "../models/user.model";
-import { Observable, of } from "rxjs";
-import { delay, tap } from "rxjs/operators";
-
-
+import { Injectable, signal, computed, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { User, LoginRequest } from '../models/user.model';
+import { tap, catchError } from 'rxjs/operators';
+import { Observable, throwError } from 'rxjs';
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root',
 })
-
 export class AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly platformId = inject(PLATFORM_ID);
 
-    // BehaviorSubject para el estado de autenticación
+  private readonly TOKEN_KEY = 'auth_token';
+  private readonly USER_KEY = 'user';
+  private readonly API_URL = 'http://localhost:3000/api/auth';
 
-    private currentUserSubject = signal<User | null>(null);
-    private currentUser = this.currentUserSubject.asReadonly();
-    private isAuthenticated = computed(() => !!this.currentUserSubject());
+  /** Señal interna para el usuario actual */
+  private readonly currentUserSignal = signal<User | null>(null);
 
-    private readonly TOKEN_KEY = 'auth_token';
-    private platformId = inject(PLATFORM_ID);
+  /** Señal pública de solo lectura — usar en templates con currentUser() */
+  readonly currentUser = this.currentUserSignal.asReadonly();
 
-    constructor(private router: Router) {
-        //this.checkStorageToken();
-    }
+  /** Señal computada: true si el usuario está autenticado */
+  readonly isAuthenticated = computed(() => !!this.currentUserSignal() || this.hasToken());
 
-    // Helper para verificar si estamos en el navegador
-    private get isBrowser(): boolean {
-        return isPlatformBrowser(this.platformId);
-    }
+  constructor() {
+    this.checkStorageToken();
+  }
 
-    // crear procedimiento de simulacion del login y guardar el token en el local storage
+  // ─── Helpers ────────────────────────────────────────────────
 
-    login(credentials: LoginRequest): Observable<LoginResponse> {
-        const mockResponse: LoginResponse = {
-            token: 'jwt-token-simulado-' + Date.now(),
-            user: {
-                id: 1,
-                nombre: 'Mónica',
-                email: credentials.email,
-                rol: 'admin',
-            },
+  private get isBrowser(): boolean {
+    return isPlatformBrowser(this.platformId);
+  }
+
+  private hasToken(): boolean {
+    return this.isBrowser && !!localStorage.getItem(this.TOKEN_KEY);
+  }
+
+  // ─── Auth Actions ───────────────────────────────────────────
+
+  login(credentials: LoginRequest): Observable<any> {
+    return this.http.post<any>(`${this.API_URL}/login`, credentials).pipe(
+      tap((res) => {
+        const user: User = {
+          id: res._id,
+          nombre: res.nombre,
+          email: res.email,
+          rol: res.rol,
         };
 
-        return of(mockResponse).pipe(
-            delay(1000),
-            tap(res => {
-                if (this.isBrowser) {
-                    localStorage.setItem(this.TOKEN_KEY, res.token);
-                }
-                this.currentUserSubject.set(res.user);
-            })
-        );
-
-    }
-
-    // Logout 
-
-    logout(): void {
         if (this.isBrowser) {
-            localStorage.removeItem(this.TOKEN_KEY);
+          localStorage.setItem(this.TOKEN_KEY, res.token);
+          localStorage.setItem(this.USER_KEY, JSON.stringify(user));
         }
-        this.currentUserSubject.set(null);
-        this.router.navigate(['/auth/login']);
+
+        this.currentUserSignal.set(user);
+      }),
+      catchError((error) => {
+        const errorMsg = error.error?.msg || 'Error al iniciar sesión';
+        return throwError(() => ({ message: errorMsg }));
+      }),
+    );
+  }
+
+  logout(): void {
+    if (this.isBrowser) {
+      localStorage.removeItem(this.TOKEN_KEY);
+      localStorage.removeItem(this.USER_KEY);
     }
+    this.currentUserSignal.set(null);
+    this.router.navigate(['/auth/login']);
+  }
 
-    // si el usuario esta autenticado
+  getToken(): string | null {
+    return this.isBrowser ? localStorage.getItem(this.TOKEN_KEY) : null;
+  }
 
-    is_authenticated(): boolean {
-        if (!this.isBrowser) {
-            return false;
-        }
-        return !!localStorage.getItem(this.TOKEN_KEY);
+  // ─── Private ────────────────────────────────────────────────
+
+  private checkStorageToken(): void {
+    if (!this.isBrowser) return;
+
+    const token = localStorage.getItem(this.TOKEN_KEY);
+    const userStr = localStorage.getItem(this.USER_KEY);
+
+    if (token && userStr) {
+      try {
+        this.currentUserSignal.set(JSON.parse(userStr));
+      } catch {
+        this.logout();
+      }
     }
-
-    // procesdimiento para chequear token falso 
-
-    checkStorageToken(): void {
-        if (this.isBrowser && localStorage.getItem(this.TOKEN_KEY)) {
-            this.currentUserSubject.set({
-                id: 1,
-                nombre: 'Mónica',
-                email: 'monica@example.com',
-                rol: 'admin',
-            })
-        }
-    }
-
-
-
-
-
-
-
-
+  }
 }
-
